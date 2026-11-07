@@ -624,12 +624,13 @@ void trend_set_hidden(bool value) {
 
 // should be improved
 bool trend_detect_gap(bool all) {
+    if (!trend_isinitialized() || config.bgl.size == 0) return false;
     // check for gaps
     DEBUG("Detecting gap");
     bool gap = false;
     int limit = all ? config.bgl.size : 10;
-    int start = all ? 0 : config.bgl.index - 10;
-    if (start < 0) start = config.bgl.size - start;
+    int start = all ? 0 : (config.bgl.index % config.bgl.size) - 10;
+    if (start < 0) start = 0;
     for (int i = 0; i < limit; i++) {
         if (config.bgl.values[((int) start + i) % config.bgl.size] == 0) {
             gap = true;
