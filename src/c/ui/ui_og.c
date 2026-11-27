@@ -942,8 +942,9 @@ void update_seconds_timer(bool sw) {
 void update_message_timeout(uint32_t timeout) {
 
     TRACE("update_message_timeout: message_tick_timer=%u, timeout=%u", message_tick_timer, timeout);
-    message_tick_timer = app_timer_register(timeout, handle_message_tick, NULL);
-    app_timer_reschedule(message_tick_timer, timeout);
+    if(!app_timer_reschedule(message_tick_timer, timeout)){
+        message_tick_timer = app_timer_register(timeout, handle_message_tick, NULL);
+    }
 }
 
 void update_collect_health(void) {
