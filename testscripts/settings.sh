@@ -7,4 +7,4 @@
 # 115 - Bottom left metric
 # 2001 - BG Delta Struct 
 # 2008 - Slope value to display arrows or other icons
-pebble send-app-message --int 113=5 122=6 312=2 313=2 323=1 115=1 2001=0 2008=0
+pebble send-app-message --int 113=5 122=7 312=2 313=2 323=1 115=1 2001=0 2008=0

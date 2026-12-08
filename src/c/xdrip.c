@@ -462,49 +462,60 @@ void reset_stale_timer_callback(void) {
             state.bgl_state = BGL_STATE_STALE;
             // fallthrough
         case BGL_STATE_STALE:
+        // need to test for sensor.warmup and prevent any vibrations if true.  Data is not really stale.
+            DEBUG("reset_stale_timer: sensor.interval: %d, delta: %ds stale_data_timeout: %ds cgm_time: %d", state.sensor.interval, delta, (state.stale_data_timeout / 1000), state.cgm_time);
             if (delta > state.sensor.interval + 30 && delta < (int32_t) state.stale_data_timeout / 1000) {
+                DEBUG("reset_stale_timer: requesting update, setting need_cgm");
                 // request update but do not report as stale
                 state.dirty.need_cgm = 1;
                 update = true;
 
                 // if the stale data trigger is in the next interval window, trigger then (so it will vibe/do it's thing)
                 if (state.stale_data_timeout / 1000 < (uint32_t) delta + next_interval) {
+                    DEBUG("reset_stale_timer: stale_data_timeout: %ds, delta: %ds, next_interval: %ds", state.stale_data_timeout / 1000, delta, next_interval);
                     // stale show is done outside the switch
                     timeout = (state.stale_data_timeout / 1000) - delta + 5;
+                    DEBUG("reset_stale_timer: timeout: %ds", timeout);
                 }
 
                 break;
             } else if (delta > (int32_t) state.stale_data_timeout / 1000 && state.cgm_time != 0) {
-
+                DEBUG("reset_stale_timer: delta > stale_data_timeout && cgm_time is not 0");
                 state.dirty.need_cgm = 1;
                 update = true;
 
                 // set timeout for 1 minute
                 if (state.stale_counter < 10) timeout = 60; // 60 seconds
                 state.stale_counter++;
+                DEBUG("reset_stale_timner: timeout: %ds, stale_counter: %d", timeout, state.stale_counter);
                 break;
             } else if (delta <= state.sensor.interval + 30) {
+                DEBUG("reset_stale_timer: delta <= sensor_inteval + 30 seconds");
                 // we somehow did not get to a valid state despite likely  being in one
                 // check in a minute
                 if (state.stale_counter < 10) timeout = 60; // 60 seconds
                 state.stale_counter++;
+                DEBUG("reset_stale_timer: timeout: %ds, stale_counter: %d", timeout, state.stale_counter);
                 break;
             } // else state is invalid
             // fallthrough
         default:
             state.bgl_state = BGL_STATE_INVALID;
             // fallthrough
-        case BGL_STATE_INVALID:
+        case BGL_STATE_INVALID :
+            DEBUG("reset_stale_timer: fell through to BGL_STATE_INVALID");
             state.stale_counter++;
             state.dirty.need_cgm = 1;
             state.dirty.need_cgm_reset = 1;
             update = true;
             if (state.stale_counter < 10) timeout = 60; // 60 seconds
+            DEBUG("reset_stale_timer: timeout: %ds, stale_counter: %d", timeout, state.stale_counter);
             break;
     }
 
     // check if we need to show stale in delta text box
     if (state.stale_data_timeout / 1000 < (uint32_t) delta) {
+        DEBUG("reset_stale_timer: triggerd display Stale Data! and alert vibration");
         // report stale, request update 
         CALLBACK(state.wf_cb.set_delta, "Stale Data!", sizeof("Stale Data!")); // this has no effect if bluetooth is off 
         CALLBACK(state.gl_cb.alert_handler, APPSYNC_ERR_VIBE);
