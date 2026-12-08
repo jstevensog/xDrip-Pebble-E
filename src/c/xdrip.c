@@ -474,7 +474,8 @@ void reset_stale_timer_callback(void) {
                 if (state.stale_data_timeout / 1000 < (uint32_t) delta + next_interval) {
                     DEBUG("reset_stale_timer: stale_data_timeout: %ds, delta: %ds, next_interval: %ds", state.stale_data_timeout / 1000, delta, next_interval);
                     // stale show is done outside the switch
-                    timeout = (state.stale_data_timeout / 1000) - delta + 5;
+                    //timeout = (state.stale_data_timeout / 1000) - delta + 5;
+                    if(!state.sensor.warmup) state.stale_counter =  (uint16_t) (state.stale_data_timeout / 60000);
                     DEBUG("reset_stale_timer: timeout: %ds", timeout);
                 }
 
@@ -487,7 +488,7 @@ void reset_stale_timer_callback(void) {
                 // set timeout for 1 minute
                 if (state.stale_counter < 10) timeout = 60; // 60 seconds
                 state.stale_counter++;
-                DEBUG("reset_stale_timner: timeout: %ds, stale_counter: %d", timeout, state.stale_counter);
+                DEBUG("reset_stale_timer: timeout: %ds, stale_counter: %d", timeout, state.stale_counter);
                 break;
             } else if (delta <= state.sensor.interval + 30) {
                 DEBUG("reset_stale_timer: delta <= sensor_inteval + 30 seconds");
@@ -514,8 +515,13 @@ void reset_stale_timer_callback(void) {
     }
 
     // check if we need to show stale in delta text box
-    if (state.stale_data_timeout / 1000 < (uint32_t) delta) {
+    // First, we do not do this if state.sensor.warmup is true.
+    // Then, we do not call this until the value of state.stale_counter * 60 is > state.stale_data_timeout.
+    DEBUG("reset_stale_timer: sensor.warmup: %d, stale_counter seconds: %d", state.sensor.warmup, state.stale_counter * 60);
+    if (!state.sensor.warmup && state.stale_data_timeout / 1000 <= (uint32_t) (state.stale_counter * 60)) {
         DEBUG("reset_stale_timer: triggerd display Stale Data! and alert vibration");
+        //reset state.stale_counter to begin the next interval
+        state.stale_counter = 0;
         // report stale, request update 
         CALLBACK(state.wf_cb.set_delta, "Stale Data!", sizeof("Stale Data!")); // this has no effect if bluetooth is off 
         CALLBACK(state.gl_cb.alert_handler, APPSYNC_ERR_VIBE);
