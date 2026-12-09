@@ -401,55 +401,14 @@ void reset_stale_timer_callback(void) {
      * data is invalid, we have no data -> request reset
      */
 
-/*     DEBUG("reset_stale_timer: stale_data_timeout=%d, cgm_time=%d ", state.stale_data_timeout, state.cgm_time); */
-/*     DEBUG("reset_stale_timer: stale_data_last_tick_time=%d, now=%d", state.stale_data_last_tick_time, now); */
-/*     if (state.cgm_time != 0 && now >= (int32_t) (state.stale_data_last_tick_time + state.stale_data_timeout)) { */
-/*         state.stale_data_last_tick_time = (uint32_t)now; */
-/*         DEBUG("reset_stale_timer: setting Stale Data and setting timer to %d", state.stale_data_timeout); */
-/*         CALLBACK(state.wf_cb.set_delta, "Stale Data!", sizeof("Stale Data!")); // this has no effect if bluetooth is off  */
-/*         CALLBACK(state.gl_cb.alert_handler, APPSYNC_ERR_VIBE); */
-/*         if (!state.bluetooth_is_connected) { */
-/*             CALLBACK(state.wf_cb.set_icon, NO_ANTENNA); */
-/*             CALLBACK(state.wf_cb.set_message, "Conn. lost", sizeof("Conn. lost")); */
-/*         } */
-/*         state.dirty.need_cgm = 1; */
-/*         //timeout = 1 * SECONDS_PER_MINUTE * MS_IN_A_SECOND; // this was too agressive, especially overnight.  Best to be the same as the initial timeout. */
-/*         timeout = (int32_t) state.stale_data_timeout; */
-/*         // defer update a bit, we might have a settings update, if debug wait longer  */
-/* #if DEBUG_LEVEL >= DEBUG_LEVEL_INFO */
-/*         if (NULL == deffered_send_cmd_cgm_timer) deffered_send_cmd_cgm_timer = app_timer_register(2000, deferred_send_cmd_cgm, NULL); */
-/* #else */
-/*         if (NULL == deffered_send_cmd_cgm_timer) deffered_send_cmd_cgm_timer = app_timer_register(500, deferred_send_cmd_cgm, NULL); */
-/* #endif */
-/*     } else if (state.dirty.need_cgm == 0 && interval < state.sensor.interval) { */
-/*         DEBUG("reset_stale_timer: Normal reset"); */
-/*         timeout = (state.sensor.interval - (now - state.cgm_time) + SENSOR_DELAY_TIME) * MS_IN_A_SECOND; */
-/* #<{(|    } else if (state.dirty.need_cgm == 0 && interval > state.sensor.interval && interval < state.sensor.interval + 60) { */
-/*         // need to understand this calculation as it comes out way too large.  I think it is the MS_IN_A_SECOND that is causing this.  It should be resetting the timer to around state.stale_data_timeout */
-/*         DEBUG("reset_stale_timer: Normal interval"); */
-/*         timeout = (state.sensor.interval + SENSOR_DELAY_TIME) * MS_IN_A_SECOND; */
-/* |)}>#    } else { */
-/*         DEBUG("reset_stale_timer: Invalid data"); */
-/*         DEBUG("%d %d %d", state.dirty.need_cgm, interval, state.stale_data_timeout); */
-/*         // likely invalid data, request reset */
-/*         state.dirty.need_cgm = 1; */
-/*         state.dirty.need_cgm_reset = 1; */
-/*         if (trend_isinitialized()) trend_reset(); */
-/* #if DEBUG_LEVEL >= DEBUG_LEVEL_INFO */
-/*         if (NULL == deffered_send_cmd_cgm_timer) deffered_send_cmd_cgm_timer = app_timer_register(2000, deferred_send_cmd_cgm, NULL); */
-/* #else */
-/*         if (NULL == deffered_send_cmd_cgm_timer) deffered_send_cmd_cgm_timer = app_timer_register(500, deferred_send_cmd_cgm, NULL); */
-/* #endif */
-/*         timeout = 1 * SECONDS_PER_MINUTE * MS_IN_A_SECOND; */
-/*     } */
 
     // assumptions:
     // all data should be retrieved well within 10 seconds, unless you have a follower. This means that if the timer
-    // should fire 10 seconds after the escheduled interval time it should have either already been updated
+    // should fire 10 seconds after the scheduled interval time it should have either already been updated
     // or something went wrong in which case the function checks the current state.
     bool update = false;
     DEBUG("reset_stale_timer: state: %d, cgm_time: %d delta: %ds next_interval: %ds", state.bgl_state, state.cgm_time, delta, next_interval);
-    // all is in seconds from here
+    // all is in seconds from here, except state.stale_data_timeout, which is still in ms.
     // state only gets worse, recovery is checked on data reception
     // the state "machine" makes it more clear what the watch thinks is going on
     switch (state.bgl_state) {
