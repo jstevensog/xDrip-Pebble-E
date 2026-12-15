@@ -111,7 +111,6 @@ void trend_deinit(void) {
 
     if (config.layer != NULL) {
         layer_set_hidden(config.layer, true);
-        layer_set_update_proc(config.layer, NULL); // discard
     }
     // store data for recovery
     config.bgl.stored_time = time(NULL);
@@ -624,7 +623,10 @@ void trend_set_hidden(bool value) {
 
 // should be improved
 bool trend_detect_gap(bool all) {
-    if (!trend_isinitialized() || config.bgl.size == 0) return false;
+    if (!trend_isinitialized() || config.bgl.size == 0) {
+        ERROR("Failed: %d %d", config.bgl.size, config.bgl.index);
+        return false;
+    }
     // check for gaps
     DEBUG("Detecting gap");
     bool gap = false;

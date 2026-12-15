@@ -685,7 +685,7 @@ bool comm_send_next(void)
 
     dict_write_end(iter);
 
-    TRACE("send_cmd_cgm: Opening outbox");
+    DEBUG("send_cmd_cgm: Opening outbox");
     sendcmd_senderr = app_message_outbox_send();
     // if not succesful, keep message in chain
     if (sendcmd_senderr != APP_MSG_OK)
@@ -693,7 +693,7 @@ bool comm_send_next(void)
         ERROR("send_cmd_cgm: ERR CODE: %i RES: %s", sendcmd_senderr, translate_app_error(sendcmd_senderr));
         return false;
     }
-
+    DEBUG("Send");
     while (send_items != NULL) send_items = free_comm_item(send_items);
     return true;
 }

@@ -2261,7 +2261,7 @@ void ui_og_deinit(void)
 {
 
     trend_deinit();
-    app_timer_cancel(message_tick_timer);
+    if (message_tick_timer) app_timer_cancel(message_tick_timer);
 
     // destroy the window if it exists
     TRACE("DEINIT, CHECK WINDOW POINTER FOR DESTROY");
