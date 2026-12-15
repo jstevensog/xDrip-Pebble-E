@@ -671,9 +671,9 @@ static void deinit_cgm(void)
         app_timer_cancel(BT_timer);
         BT_timer = NULL;
     }
-    // make sure the stale timer is triggered
-    reset_stale_timer_callback();
 
+    if (stale_data_timer) app_timer_cancel(stale_data_timer);
+    
     TRACE("DEINIT CODE OUT");
 } // end deinit_cgm
 
